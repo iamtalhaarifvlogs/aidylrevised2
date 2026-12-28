@@ -7,7 +7,7 @@ import { uid, nowIso } from "@/lib/utils";
 import type { Campaign } from "@/lib/campaigns";
 import { mergeCampaigns } from "@/lib/campaigns";
 import { emptyFinanceBook, type FinanceBook } from "@/lib/finance";
-import { emptyDomestic, type DomesticBook } from "@/lib/domestic";
+import { emptyDomestic, emptyInternational, type DomesticBook } from "@/lib/domestic";
 import { emptyPap, type PapBook } from "@/lib/pap-theme";
 
 export type TrainingDoc = {
@@ -227,6 +227,7 @@ type AidylState = {
   campaignSync: CampaignSync;
   finance: FinanceBook;
   domestic: DomesticBook;
+  international: DomesticBook;
   pap: PapBook;
   navOpen: boolean;
   setOperatorName: (name: string) => void;
@@ -274,6 +275,7 @@ type AidylState = {
   setCampaignSync: (sync: CampaignSync) => void;
   setFinance: (finance: FinanceBook) => void;
   setDomestic: (domestic: DomesticBook) => void;
+  setInternational: (international: DomesticBook) => void;
   setPap: (pap: PapBook) => void;
   setRecommendationStatus: (id: string, status: Recommendation["status"], note?: string) => void;
   addDecision: (decision: Omit<Decision, "id" | "at">) => void;
@@ -614,8 +616,10 @@ export const useAidyl = create<AidylState>()(
       finance: emptyFinanceBook(),
       setFinance: (finance) => set({ finance }),
       domestic: emptyDomestic(),
+      international: emptyInternational(),
       pap: emptyPap(),
       setDomestic: (domestic) => set({ domestic }),
+      setInternational: (international) => set({ international }),
       setPap: (pap) => set({ pap }),
       setRecommendationStatus: (id, status, note) =>
         set((s) => ({
@@ -660,6 +664,7 @@ export const useAidyl = create<AidylState>()(
         campaignSync: s.campaignSync,
         finance: s.finance,
         domestic: s.domestic,
+        international: s.international,
         pap: s.pap,
       }),
       merge: (persisted, current) => {
@@ -702,6 +707,7 @@ export const useAidyl = create<AidylState>()(
               }
             : current.finance,
           domestic: saved.domestic?.design ? { ...emptyDomestic(), ...saved.domestic, visits: saved.domestic.visits ?? [] } : current.domestic,
+          international: saved.international?.design ? { ...emptyInternational(), ...saved.international, visits: saved.international.visits ?? [] } : current.international,
           pap: saved.pap?.theme ? { ...emptyPap(), ...saved.pap } : current.pap,
           aetherRun: idleAether(),
         };

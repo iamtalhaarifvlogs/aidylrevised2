@@ -1,4 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { DomesticDesk } from "@/components/domestic-desk";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/domestic")({ component: DomesticDesk });
+export const Route = createFileRoute("/domestic")({
+  component: function DomesticLayout() {
+    return <Outlet />;
+  },
+});
+

@@ -48,6 +48,8 @@ const lead: TableDef = {
     { key: "statuses", label: "Statuses", kind: "text", list: true, ask: true, hint: "new lead, hot, qualified", prompt: "Any status tags? For example hot or qualified. Say skip if none." },
     { key: "timeline", label: "Timeline", kind: "text", ask: true, prompt: "When do they want the vehicle?" },
     { key: "assignedRep", label: "Assigned rep", kind: "text", ask: true, prompt: "Who is the assigned rep?" },
+    { key: "company", label: "Company", kind: "text" },
+    { key: "type", label: "Type", kind: "text" },
     { key: "createdAt", label: "Created", kind: "auto-now" },
     { key: "lastActivity", label: "Last activity", kind: "auto-now" },
   ],

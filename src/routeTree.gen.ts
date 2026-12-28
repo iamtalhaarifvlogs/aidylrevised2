@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ActivityRouteImport } from './routes/activity'
+import { Route as AgentRequestsRouteImport } from './routes/agent-requests'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
 import { Route as DomesticRouteImport } from './routes/domestic'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as GoRouteImport } from './routes/go'
+import { Route as InternationalRouteImport } from './routes/international'
 import { Route as LabRouteImport } from './routes/lab'
 import { Route as NewslettersRouteImport } from './routes/newsletters'
 import { Route as PapRouteImport } from './routes/pap'
@@ -22,17 +24,24 @@ import { Route as PremierRouteImport } from './routes/premier'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as WorkflowRouteImport } from './routes/workflow'
+import { Route as WorldRouteImport } from './routes/world'
 import { Route as ApiAetherRouteImport } from './routes/api/aether'
 import { Route as ApiDeskSessionRouteImport } from './routes/api/desk-session'
 import { Route as ApiIgImgRouteImport } from './routes/api/ig-img'
 import { Route as ApiInstagramRouteImport } from './routes/api/instagram'
 import { Route as ApiSocialRouteImport } from './routes/api/social'
 import { Route as CrmSlugRouteImport } from './routes/crm.$slug'
+import { Route as DomesticIndexRouteImport } from './routes/domestic.index'
 import { Route as DomesticAdminRouteImport } from './routes/domestic.admin'
 import { Route as DomesticAgentsRouteImport } from './routes/domestic.agents'
 import { Route as GoIndexRouteImport } from './routes/go.index'
 import { Route as GoPageRouteImport } from './routes/go.$page'
+import { Route as InternationalIndexRouteImport } from './routes/international.index'
+import { Route as InternationalAdminRouteImport } from './routes/international.admin'
+import { Route as InternationalAgentsRouteImport } from './routes/international.agents'
 import { Route as OfferCodeRouteImport } from './routes/offer.$code'
+import { Route as WorldIndexRouteImport } from './routes/world.index'
+import { Route as WorldPageRouteImport } from './routes/world.$page'
 import { Route as ApiV1IndexRouteImport } from './routes/api/v1/index'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as CrmSlugIndexRouteImport } from './routes/crm.$slug.index'
@@ -46,6 +55,11 @@ const IndexRoute = IndexRouteImport.update({
 const ActivityRoute = ActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentRequestsRoute = AgentRequestsRouteImport.update({
+  id: '/agent-requests',
+  path: '/agent-requests',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CampaignsRoute = CampaignsRouteImport.update({
@@ -66,6 +80,11 @@ const FinanceRoute = FinanceRouteImport.update({
 const GoRoute = GoRouteImport.update({
   id: '/go',
   path: '/go',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InternationalRoute = InternationalRouteImport.update({
+  id: '/international',
+  path: '/international',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LabRoute = LabRouteImport.update({
@@ -103,6 +122,11 @@ const WorkflowRoute = WorkflowRouteImport.update({
   path: '/workflow',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorldRoute = WorldRouteImport.update({
+  id: '/world',
+  path: '/world',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAetherRoute = ApiAetherRouteImport.update({
   id: '/api/aether',
   path: '/api/aether',
@@ -133,6 +157,11 @@ const CrmSlugRoute = CrmSlugRouteImport.update({
   path: '/crm/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DomesticIndexRoute = DomesticIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DomesticRoute,
+} as any)
 const DomesticAdminRoute = DomesticAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -153,10 +182,35 @@ const GoPageRoute = GoPageRouteImport.update({
   path: '/$page',
   getParentRoute: () => GoRoute,
 } as any)
+const InternationalIndexRoute = InternationalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InternationalRoute,
+} as any)
+const InternationalAdminRoute = InternationalAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => InternationalRoute,
+} as any)
+const InternationalAgentsRoute = InternationalAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => InternationalRoute,
+} as any)
 const OfferCodeRoute = OfferCodeRouteImport.update({
   id: '/offer/$code',
   path: '/offer/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const WorldIndexRoute = WorldIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WorldRoute,
+} as any)
+const WorldPageRoute = WorldPageRouteImport.update({
+  id: '/$page',
+  path: '/$page',
+  getParentRoute: () => WorldRoute,
 } as any)
 const ApiV1IndexRoute = ApiV1IndexRouteImport.update({
   id: '/api/v1/',
@@ -182,10 +236,12 @@ const CrmSlugSectionRoute = CrmSlugSectionRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
+  '/agent-requests': typeof AgentRequestsRoute
   '/campaigns': typeof CampaignsRoute
   '/domestic': typeof DomesticRouteWithChildren
   '/finance': typeof FinanceRoute
   '/go': typeof GoRouteWithChildren
+  '/international': typeof InternationalRouteWithChildren
   '/lab': typeof LabRoute
   '/newsletters': typeof NewslettersRoute
   '/pap': typeof PapRoute
@@ -193,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/training': typeof TrainingRoute
   '/workflow': typeof WorkflowRoute
+  '/world': typeof WorldRouteWithChildren
   '/api/aether': typeof ApiAetherRoute
   '/api/desk-session': typeof ApiDeskSessionRoute
   '/api/ig-img': typeof ApiIgImgRoute
@@ -202,8 +259,14 @@ export interface FileRoutesByFullPath {
   '/domestic/admin': typeof DomesticAdminRoute
   '/domestic/agents': typeof DomesticAgentsRoute
   '/go/$page': typeof GoPageRoute
+  '/international/admin': typeof InternationalAdminRoute
+  '/international/agents': typeof InternationalAgentsRoute
   '/offer/$code': typeof OfferCodeRoute
+  '/world/$page': typeof WorldPageRoute
+  '/domestic/': typeof DomesticIndexRoute
   '/go/': typeof GoIndexRoute
+  '/international/': typeof InternationalIndexRoute
+  '/world/': typeof WorldIndexRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/crm/$slug/$section': typeof CrmSlugSectionRoute
   '/api/v1/': typeof ApiV1IndexRoute
@@ -212,8 +275,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
+  '/agent-requests': typeof AgentRequestsRoute
   '/campaigns': typeof CampaignsRoute
-  '/domestic': typeof DomesticRouteWithChildren
   '/finance': typeof FinanceRoute
   '/lab': typeof LabRoute
   '/newsletters': typeof NewslettersRoute
@@ -230,8 +293,14 @@ export interface FileRoutesByTo {
   '/domestic/admin': typeof DomesticAdminRoute
   '/domestic/agents': typeof DomesticAgentsRoute
   '/go/$page': typeof GoPageRoute
+  '/international/admin': typeof InternationalAdminRoute
+  '/international/agents': typeof InternationalAgentsRoute
   '/offer/$code': typeof OfferCodeRoute
+  '/world/$page': typeof WorldPageRoute
+  '/domestic': typeof DomesticIndexRoute
   '/go': typeof GoIndexRoute
+  '/international': typeof InternationalIndexRoute
+  '/world': typeof WorldIndexRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/crm/$slug/$section': typeof CrmSlugSectionRoute
   '/api/v1': typeof ApiV1IndexRoute
@@ -241,10 +310,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
+  '/agent-requests': typeof AgentRequestsRoute
   '/campaigns': typeof CampaignsRoute
   '/domestic': typeof DomesticRouteWithChildren
   '/finance': typeof FinanceRoute
   '/go': typeof GoRouteWithChildren
+  '/international': typeof InternationalRouteWithChildren
   '/lab': typeof LabRoute
   '/newsletters': typeof NewslettersRoute
   '/pap': typeof PapRoute
@@ -252,6 +323,7 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/training': typeof TrainingRoute
   '/workflow': typeof WorkflowRoute
+  '/world': typeof WorldRouteWithChildren
   '/api/aether': typeof ApiAetherRoute
   '/api/desk-session': typeof ApiDeskSessionRoute
   '/api/ig-img': typeof ApiIgImgRoute
@@ -261,8 +333,14 @@ export interface FileRoutesById {
   '/domestic/admin': typeof DomesticAdminRoute
   '/domestic/agents': typeof DomesticAgentsRoute
   '/go/$page': typeof GoPageRoute
+  '/international/admin': typeof InternationalAdminRoute
+  '/international/agents': typeof InternationalAgentsRoute
   '/offer/$code': typeof OfferCodeRoute
+  '/world/$page': typeof WorldPageRoute
+  '/domestic/': typeof DomesticIndexRoute
   '/go/': typeof GoIndexRoute
+  '/international/': typeof InternationalIndexRoute
+  '/world/': typeof WorldIndexRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/crm/$slug/$section': typeof CrmSlugSectionRoute
   '/api/v1/': typeof ApiV1IndexRoute
@@ -273,10 +351,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/activity'
+    | '/agent-requests'
     | '/campaigns'
     | '/domestic'
     | '/finance'
     | '/go'
+    | '/international'
     | '/lab'
     | '/newsletters'
     | '/pap'
@@ -284,6 +364,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/training'
     | '/workflow'
+    | '/world'
     | '/api/aether'
     | '/api/desk-session'
     | '/api/ig-img'
@@ -293,8 +374,14 @@ export interface FileRouteTypes {
     | '/domestic/admin'
     | '/domestic/agents'
     | '/go/$page'
+    | '/international/admin'
+    | '/international/agents'
     | '/offer/$code'
+    | '/world/$page'
+    | '/domestic/'
     | '/go/'
+    | '/international/'
+    | '/world/'
     | '/api/v1/$'
     | '/crm/$slug/$section'
     | '/api/v1/'
@@ -303,8 +390,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/activity'
+    | '/agent-requests'
     | '/campaigns'
-    | '/domestic'
     | '/finance'
     | '/lab'
     | '/newsletters'
@@ -321,8 +408,14 @@ export interface FileRouteTypes {
     | '/domestic/admin'
     | '/domestic/agents'
     | '/go/$page'
+    | '/international/admin'
+    | '/international/agents'
     | '/offer/$code'
+    | '/world/$page'
+    | '/domestic'
     | '/go'
+    | '/international'
+    | '/world'
     | '/api/v1/$'
     | '/crm/$slug/$section'
     | '/api/v1'
@@ -331,10 +424,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/activity'
+    | '/agent-requests'
     | '/campaigns'
     | '/domestic'
     | '/finance'
     | '/go'
+    | '/international'
     | '/lab'
     | '/newsletters'
     | '/pap'
@@ -342,6 +437,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/training'
     | '/workflow'
+    | '/world'
     | '/api/aether'
     | '/api/desk-session'
     | '/api/ig-img'
@@ -351,8 +447,14 @@ export interface FileRouteTypes {
     | '/domestic/admin'
     | '/domestic/agents'
     | '/go/$page'
+    | '/international/admin'
+    | '/international/agents'
     | '/offer/$code'
+    | '/world/$page'
+    | '/domestic/'
     | '/go/'
+    | '/international/'
+    | '/world/'
     | '/api/v1/$'
     | '/crm/$slug/$section'
     | '/api/v1/'
@@ -362,10 +464,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivityRoute: typeof ActivityRoute
+  AgentRequestsRoute: typeof AgentRequestsRoute
   CampaignsRoute: typeof CampaignsRoute
   DomesticRoute: typeof DomesticRouteWithChildren
   FinanceRoute: typeof FinanceRoute
   GoRoute: typeof GoRouteWithChildren
+  InternationalRoute: typeof InternationalRouteWithChildren
   LabRoute: typeof LabRoute
   NewslettersRoute: typeof NewslettersRoute
   PapRoute: typeof PapRoute
@@ -373,6 +477,7 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   TrainingRoute: typeof TrainingRoute
   WorkflowRoute: typeof WorkflowRoute
+  WorldRoute: typeof WorldRouteWithChildren
   ApiAetherRoute: typeof ApiAetherRoute
   ApiDeskSessionRoute: typeof ApiDeskSessionRoute
   ApiIgImgRoute: typeof ApiIgImgRoute
@@ -398,6 +503,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/activity'
       preLoaderRoute: typeof ActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agent-requests': {
+      id: '/agent-requests'
+      path: '/agent-requests'
+      fullPath: '/agent-requests'
+      preLoaderRoute: typeof AgentRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/campaigns': {
@@ -426,6 +538,13 @@ declare module '@tanstack/react-router' {
       path: '/go'
       fullPath: '/go'
       preLoaderRoute: typeof GoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/international': {
+      id: '/international'
+      path: '/international'
+      fullPath: '/international'
+      preLoaderRoute: typeof InternationalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lab': {
@@ -477,6 +596,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkflowRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/world': {
+      id: '/world'
+      path: '/world'
+      fullPath: '/world'
+      preLoaderRoute: typeof WorldRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/aether': {
       id: '/api/aether'
       path: '/api/aether'
@@ -519,6 +645,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CrmSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/domestic/': {
+      id: '/domestic/'
+      path: '/'
+      fullPath: '/domestic/'
+      preLoaderRoute: typeof DomesticIndexRouteImport
+      parentRoute: typeof DomesticRoute
+    }
     '/domestic/admin': {
       id: '/domestic/admin'
       path: '/admin'
@@ -547,12 +680,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GoPageRouteImport
       parentRoute: typeof GoRoute
     }
+    '/international/': {
+      id: '/international/'
+      path: '/'
+      fullPath: '/international/'
+      preLoaderRoute: typeof InternationalIndexRouteImport
+      parentRoute: typeof InternationalRoute
+    }
+    '/international/admin': {
+      id: '/international/admin'
+      path: '/admin'
+      fullPath: '/international/admin'
+      preLoaderRoute: typeof InternationalAdminRouteImport
+      parentRoute: typeof InternationalRoute
+    }
+    '/international/agents': {
+      id: '/international/agents'
+      path: '/agents'
+      fullPath: '/international/agents'
+      preLoaderRoute: typeof InternationalAgentsRouteImport
+      parentRoute: typeof InternationalRoute
+    }
     '/offer/$code': {
       id: '/offer/$code'
       path: '/offer/$code'
       fullPath: '/offer/$code'
       preLoaderRoute: typeof OfferCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/world/': {
+      id: '/world/'
+      path: '/'
+      fullPath: '/world/'
+      preLoaderRoute: typeof WorldIndexRouteImport
+      parentRoute: typeof WorldRoute
+    }
+    '/world/$page': {
+      id: '/world/$page'
+      path: '/$page'
+      fullPath: '/world/$page'
+      preLoaderRoute: typeof WorldPageRouteImport
+      parentRoute: typeof WorldRoute
     }
     '/api/v1/': {
       id: '/api/v1/'
@@ -588,11 +756,13 @@ declare module '@tanstack/react-router' {
 interface DomesticRouteChildren {
   DomesticAdminRoute: typeof DomesticAdminRoute
   DomesticAgentsRoute: typeof DomesticAgentsRoute
+  DomesticIndexRoute: typeof DomesticIndexRoute
 }
 
 const DomesticRouteChildren: DomesticRouteChildren = {
   DomesticAdminRoute: DomesticAdminRoute,
   DomesticAgentsRoute: DomesticAgentsRoute,
+  DomesticIndexRoute: DomesticIndexRoute,
 }
 
 const DomesticRouteWithChildren = DomesticRoute._addFileChildren(
@@ -611,6 +781,34 @@ const GoRouteChildren: GoRouteChildren = {
 
 const GoRouteWithChildren = GoRoute._addFileChildren(GoRouteChildren)
 
+interface InternationalRouteChildren {
+  InternationalAdminRoute: typeof InternationalAdminRoute
+  InternationalAgentsRoute: typeof InternationalAgentsRoute
+  InternationalIndexRoute: typeof InternationalIndexRoute
+}
+
+const InternationalRouteChildren: InternationalRouteChildren = {
+  InternationalAdminRoute: InternationalAdminRoute,
+  InternationalAgentsRoute: InternationalAgentsRoute,
+  InternationalIndexRoute: InternationalIndexRoute,
+}
+
+const InternationalRouteWithChildren = InternationalRoute._addFileChildren(
+  InternationalRouteChildren,
+)
+
+interface WorldRouteChildren {
+  WorldPageRoute: typeof WorldPageRoute
+  WorldIndexRoute: typeof WorldIndexRoute
+}
+
+const WorldRouteChildren: WorldRouteChildren = {
+  WorldPageRoute: WorldPageRoute,
+  WorldIndexRoute: WorldIndexRoute,
+}
+
+const WorldRouteWithChildren = WorldRoute._addFileChildren(WorldRouteChildren)
+
 interface CrmSlugRouteChildren {
   CrmSlugSectionRoute: typeof CrmSlugSectionRoute
   CrmSlugIndexRoute: typeof CrmSlugIndexRoute
@@ -627,10 +825,12 @@ const CrmSlugRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivityRoute: ActivityRoute,
+  AgentRequestsRoute: AgentRequestsRoute,
   CampaignsRoute: CampaignsRoute,
   DomesticRoute: DomesticRouteWithChildren,
   FinanceRoute: FinanceRoute,
   GoRoute: GoRouteWithChildren,
+  InternationalRoute: InternationalRouteWithChildren,
   LabRoute: LabRoute,
   NewslettersRoute: NewslettersRoute,
   PapRoute: PapRoute,
@@ -638,6 +838,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   TrainingRoute: TrainingRoute,
   WorkflowRoute: WorkflowRoute,
+  WorldRoute: WorldRouteWithChildren,
   ApiAetherRoute: ApiAetherRoute,
   ApiDeskSessionRoute: ApiDeskSessionRoute,
   ApiIgImgRoute: ApiIgImgRoute,

@@ -20,6 +20,8 @@ const MASTER = [
   { to: "/newsletters", label: "Newsletters", exact: false },
   { to: "/finance", label: "Financing", exact: false },
   { to: "/domestic", label: "Domestic POC", exact: false },
+  { to: "/international", label: "International POC", exact: false },
+  { to: "/agent-requests", label: "Agent requests", exact: true },
   { to: "/premier", label: "Premier Auto Plus", exact: false },
   { to: "/lab", label: "Aether lab", exact: false },
 ] as const;

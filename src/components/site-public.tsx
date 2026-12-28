@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { logVisit, mayaSiteReply, sceneFor, siteVoice, submitIntake, themeFor, type SitePageId } from "@/lib/domestic";
 import { postMaya } from "@/lib/maya-callback";
 import { SITE_PAGES } from "@/lib/domestic";
-import { useAidyl } from "@/lib/store";
+import { useSiteBook, useSiteScope } from "@/lib/site-scope";
 import { uid } from "@/lib/utils";
 
 const LINKS = [
@@ -89,30 +89,31 @@ const INTAKES: Record<string, { kicker: string; title: string; lede: string; ima
 
 export function SiteFrame({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const book = useAidyl((s) => s.domestic);
+  const scope = useSiteScope();
+  const book = useSiteBook();
   const voice = siteVoice(book);
   const theme = themeFor(book.brand === "pap" ? "harbor" : book.design);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    logVisit(path, "view", "Opened");
+    logVisit(path, "view", "Opened", scope.bookKey);
   }, [path]);
 
   return (
     <div className={`min-h-screen ${theme.page}`}>
       <header className={`sticky top-0 z-30 ${theme.bar}`}>
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6">
-          <Link to="/go" className="leading-none">
+          <Link to={scope.home} className="leading-none">
             <span className={`block font-display text-2xl ${theme.ink}`}>{voice.name}</span>
             <span className={`block text-[10px] tracking-wide ${theme.muted}`}>{voice.powered}</span>
           </Link>
           <nav className="ml-auto hidden items-center gap-5 text-sm md:flex">
             {LINKS.map((item) => (
-              <Link key={item.page} to="/go/$page" params={{ page: item.page }} className={path === `/go/${item.page}` ? "font-medium" : theme.muted}>
+              <Link key={item.page} to={scope.page} params={{ page: item.page }} className={path === `${scope.home}/${item.page}` ? "font-medium" : theme.muted}>
                 {item.label}
               </Link>
             ))}
-            <Link to="/go/$page" params={{ page: "demo" }} className={`rounded-full px-4 py-2 text-sm ${theme.accent}`}>{voice.cta}</Link>
+            <Link to={scope.page} params={{ page: "demo" }} className={`rounded-full px-4 py-2 text-sm ${theme.accent}`}>{voice.cta}</Link>
           </nav>
           <button type="button" className={`ml-auto rounded-full border px-4 py-2 text-sm md:hidden ${theme.ink}`} onClick={() => setOpen((v) => !v)}>
             {open ? "Close" : "Menu"}
@@ -121,10 +122,10 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         {open ? (
           <div className="flex flex-col gap-1 px-4 pb-4 md:hidden">
             {LINKS.map((item) => (
-              <Link key={item.page} to="/go/$page" params={{ page: item.page }} onClick={() => setOpen(false)} className="px-1 py-2 text-sm">{item.label}</Link>
+              <Link key={item.page} to={scope.page} params={{ page: item.page }} onClick={() => setOpen(false)} className="px-1 py-2 text-sm">{item.label}</Link>
             ))}
-            <Link to="/go/$page" params={{ page: "sourcing" }} onClick={() => setOpen(false)} className="px-1 py-2 text-sm">Find a better deal</Link>
-            <Link to="/go/$page" params={{ page: "demo" }} onClick={() => setOpen(false)} className={`mt-2 rounded-full px-4 py-3 text-center text-sm ${theme.accent}`}>{voice.cta}</Link>
+            <Link to={scope.page} params={{ page: "sourcing" }} onClick={() => setOpen(false)} className="px-1 py-2 text-sm">Find a better deal</Link>
+            <Link to={scope.page} params={{ page: "demo" }} onClick={() => setOpen(false)} className={`mt-2 rounded-full px-4 py-3 text-center text-sm ${theme.accent}`}>{voice.cta}</Link>
           </div>
         ) : null}
       </header>
@@ -138,7 +139,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
           <div className="text-sm">
             <p>{book.phone}</p>
             <p className="mt-1 opacity-80">{book.email}</p>
-            <Link to="/go/$page" params={{ page: "contact" }} className={`mt-4 inline-block rounded-full px-4 py-2 ${theme.accent}`}>Contact us</Link>
+            <Link to={scope.page} params={{ page: "contact" }} className={`mt-4 inline-block rounded-full px-4 py-2 ${theme.accent}`}>Contact us</Link>
           </div>
         </div>
       </footer>
@@ -152,16 +153,22 @@ export function SitePage({ page }: { page: string }) {
   if (page === "solutions") return <Solutions />;
   const intake = INTAKES[page];
   if (intake) return <Intake kind={page} {...intake} />;
+  return <Missing />;
+}
+
+function Missing() {
+  const scope = useSiteScope();
   return (
     <main className="mx-auto max-w-3xl px-4 py-16">
       <h1 className="font-display text-4xl">That page is not on this site.</h1>
-      <Link to="/go" className="mt-4 inline-block text-sm underline">Back home</Link>
+      <Link to={scope.home} className="mt-4 inline-block text-sm underline">Back home</Link>
     </main>
   );
 }
 
 function Home() {
-  const book = useAidyl((s) => s.domestic);
+  const scope = useSiteScope();
+  const book = useSiteBook();
   const voice = siteVoice(book);
   const theme = themeFor(book.brand === "pap" ? "harbor" : book.design);
   const scene = sceneFor(book.brand === "pap" ? "dealer" : book.focus);
@@ -176,8 +183,8 @@ function Home() {
             <h1 className="mt-3 font-display text-4xl leading-[0.95] md:text-6xl">{voice.headline}</h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-white/85">{voice.subhead}</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/go/$page" params={{ page: "demo" }} className={`rounded-full px-5 py-3 text-sm ${theme.accent}`}>{voice.cta}</Link>
-              <Link to="/go/$page" params={{ page: "sourcing" }} className="rounded-full border border-white/50 px-5 py-3 text-sm text-white">Find a better deal</Link>
+              <Link to={scope.page} params={{ page: "demo" }} className={`rounded-full px-5 py-3 text-sm ${theme.accent}`}>{voice.cta}</Link>
+              <Link to={scope.page} params={{ page: "sourcing" }} className="rounded-full border border-white/50 px-5 py-3 text-sm text-white">Find a better deal</Link>
             </div>
           </div>
         </div>
@@ -196,7 +203,7 @@ function Home() {
               </li>
             ))}
           </ol>
-          <Link to="/go/$page" params={{ page: "sourcing" }} className={`mt-6 inline-block rounded-full px-5 py-3 text-sm ${theme.accent}`}>Find a better deal</Link>
+          <Link to={scope.page} params={{ page: "sourcing" }} className={`mt-6 inline-block rounded-full px-5 py-3 text-sm ${theme.accent}`}>Find a better deal</Link>
         </div>
       </section>
 
@@ -205,7 +212,7 @@ function Home() {
           <h2 className="font-display text-4xl">Four ways in.</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {STORIES.map((story) => (
-              <Link key={story.page} to="/go/$page" params={{ page: story.page }} className="group overflow-hidden rounded-3xl">
+              <Link key={story.page} to={scope.page} params={{ page: story.page }} className="group overflow-hidden rounded-3xl">
                 <span className="relative block h-56">
                   <img src={story.image} alt={story.alt} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/75 to-black/10" />
@@ -224,7 +231,8 @@ function Home() {
 }
 
 function Solutions() {
-  const theme = themeFor(useAidyl((s) => s.domestic.design));
+  const scope = useSiteScope();
+  const theme = themeFor(useSiteBook().design);
   const items = [
     ["Your buyers", "Shoppers ask about a car. You get the conversation, not a pile of missed calls.", "/site/showroom.jpg"],
     ["The car they want", "If the ad is not the right car, they can say what is.", "/site/sedan.jpg"],
@@ -255,14 +263,15 @@ function Solutions() {
         ))}
       </section>
       <div className="mx-auto max-w-6xl px-4 pb-4 md:px-6">
-        <Link to="/go/$page" params={{ page: "demo" }} className={`inline-block rounded-full px-5 py-3 text-sm ${theme.accent}`}>Request a demo</Link>
+        <Link to={scope.page} params={{ page: "demo" }} className={`inline-block rounded-full px-5 py-3 text-sm ${theme.accent}`}>Request a demo</Link>
       </div>
     </main>
   );
 }
 
 function Intake(props: { kind: string } & (typeof INTAKES)[string]) {
-  const book = useAidyl((s) => s.domestic);
+  const scope = useSiteScope();
+  const book = useSiteBook();
   const theme = themeFor(book.design);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -281,7 +290,7 @@ function Intake(props: { kind: string } & (typeof INTAKES)[string]) {
     setPhase("sending");
     const started = Date.now();
     try {
-      await submitIntake({ kind: props.kind, name, email, phone, location, vehicle, budget, downPayment: down, note });
+      await submitIntake({ kind: props.kind, name, email, phone, location, vehicle, budget, downPayment: down, note, company: scope.company || undefined, bookKey: scope.bookKey });
       const wait = Math.max(0, 1200 - (Date.now() - started));
       window.setTimeout(() => {
         setPhase("done");
@@ -292,7 +301,7 @@ function Intake(props: { kind: string } & (typeof INTAKES)[string]) {
     } catch (err) {
       const raw = err instanceof Error ? err.message : "";
       setError(raw.includes("required") ? "Add your name, a way to reach you, your city, and what you need." : "That didn't send. Try again in a moment.");
-      logVisit(`/go/${props.kind}`, "fail", raw || "send failed");
+      logVisit(`${scope.home}/${props.kind}`, "fail", raw || "send failed", scope.bookKey);
       setPhase("form");
     }
   }
@@ -379,7 +388,8 @@ function Field({ label, value, set, type = "text" }: { label: string; value: str
 type ChatLine = { id: string; who: "maya" | "you"; text: string };
 
 function SiteMaya() {
-  const theme = themeFor(useAidyl((s) => s.domestic.design));
+  const scope = useSiteScope();
+  const theme = themeFor(useSiteBook().design);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [typing, setTyping] = useState(false);
@@ -396,6 +406,7 @@ function SiteMaya() {
   }, [lines, typing, open]);
 
   async function reveal(reply: string) {
+    if (scope.company) reply = reply.replaceAll("Premier Auto Plus", scope.company);
     setTyping(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     await wait(reduced ? 200 : 900 + Math.min(reply.length * 18, 700));
@@ -419,7 +430,7 @@ function SiteMaya() {
     const clean = value.trim();
     if (!clean || busy.current) return;
     busy.current = true;
-    logVisit(window.location.pathname, "ask", clean);
+    logVisit(window.location.pathname, "ask", clean, scope.bookKey);
     setLines((curr) => [...curr, { id: uid("you"), who: "you", text: clean }]);
     setText("");
     const person = /\btalk to (a )?(person|someone|an agent)|speak to (a )?(person|someone)|real person|human agent\b/i.test(clean);
@@ -429,7 +440,7 @@ function SiteMaya() {
         const turn = await postMaya({
           action: "turn",
           path: "callback",
-          site: "carshipy-public",
+          site: scope.siteId,
           session_id: sessionId.current || undefined,
           text: clean,
           save: true,
@@ -447,14 +458,14 @@ function SiteMaya() {
   async function talkToPerson() {
     if (busy.current) return;
     busy.current = true;
-    logVisit(window.location.pathname, "ask", "Talk to a person");
+    logVisit(window.location.pathname, "ask", "Talk to a person", scope.bookKey);
     setLines((curr) => [...curr, { id: uid("you"), who: "you", text: "Talk to a person" }]);
     let reply = "I can have a person call you. What name should they ask for?";
     try {
       const turn = await postMaya({
         action: "talk_to_person",
         source: "button",
-        site: "carshipy-public",
+        site: scope.siteId,
         session_id: sessionId.current || undefined,
         save: true,
       });
@@ -475,7 +486,7 @@ function SiteMaya() {
             <span className={`flex h-11 w-11 items-center justify-center rounded-full text-sm ${theme.accent}`}>M</span>
             <span className="min-w-0 flex-1">
               <span className="block font-display text-2xl leading-none">Maya</span>
-              <span className="mt-1 block text-xs text-slate-500">Carshipy guide · usually replies in a moment</span>
+              <span className="mt-1 block text-xs text-slate-500">{scope.guide} · usually replies in a moment</span>
             </span>
             <button type="button" onClick={() => setOpen(false)} className="rounded-full px-3 py-2 text-sm text-slate-500">Close</button>
           </header>

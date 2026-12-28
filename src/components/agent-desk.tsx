@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from "react";
 import { agentByPk, agentSignIn } from "@/lib/agent-desk.functions";
 import { listTable, mutateTable } from "@/lib/crm/gateway.functions";
 import type { JsonValue, Row } from "@/lib/crm/schema";
+import { stageNotice, profileNotice } from "@/lib/agent-notices";
+import { sameCompany, usePoc } from "@/lib/poc-brand";
 import { cn } from "@/lib/utils";
 
-const SESSION = "pap-agent-pk";
 const STATUSES = ["Pending", "Active", "Deposit paid", "Did not proceed"] as const;
 
 function text(value: unknown) {
@@ -27,10 +28,10 @@ function stageFor(status: string) {
   return { stage: "Discovery", task_status: "done" };
 }
 
-function mine(leads: Row[], agent: Row) {
+function mine(leads: Row[], agent: Row, company: string) {
   const pk = text(agent.pk);
   const name = text(agent.name);
-  return leads.filter((row) => text(row.assignedRep) === pk || (name && text(row.assignedName) === name));
+  return leads.filter((row) => sameCompany(row.company, company) && (text(row.assignedRep) === pk || (name && text(row.assignedName) === name)));
 }
 
 function bucket(row: Row) {
@@ -42,27 +43,35 @@ function bucket(row: Row) {
 }
 
 export function AgentDesk() {
+  const brand = usePoc();
   const [agent, setAgent] = useState<Row | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const pk = window.sessionStorage.getItem(SESSION) ?? "";
+    const pk = window.sessionStorage.getItem(brand.sessionKey) ?? "";
     if (!pk) {
       setReady(true);
       return;
     }
     void agentByPk({ data: { pk } })
-      .then((res) => setAgent(res.agent))
-      .catch(() => window.sessionStorage.removeItem(SESSION))
+      .then((res) => {
+        if (!sameCompany(res.agent.company, brand.company)) {
+          window.sessionStorage.removeItem(brand.sessionKey);
+          return;
+        }
+        setAgent(res.agent);
+      })
+      .catch(() => window.sessionStorage.removeItem(brand.sessionKey))
       .finally(() => setReady(true));
-  }, []);
+  }, [brand.company, brand.sessionKey]);
 
   if (!ready) return <main className="px-4 py-8 md:px-8"><p className="text-sm text-muted">Opening the desk…</p></main>;
   if (!agent) return <SignIn onIn={setAgent} />;
-  return <Desk agent={agent} onOut={() => { window.sessionStorage.removeItem(SESSION); setAgent(null); }} onAgent={setAgent} />;
+  return <Desk agent={agent} onOut={() => { window.sessionStorage.removeItem(brand.sessionKey); setAgent(null); }} onAgent={setAgent} />;
 }
 
 function SignIn({ onIn }: { onIn: (agent: Row) => void }) {
+  const brand = usePoc();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -74,7 +83,11 @@ function SignIn({ onIn }: { onIn: (agent: Row) => void }) {
     setError("");
     try {
       const res = await agentSignIn({ data: { email, password } });
-      window.sessionStorage.setItem(SESSION, text(res.agent.pk));
+      if (!sameCompany(res.agent.company, brand.company)) {
+        setError(`This desk is only for ${brand.company} agents.`);
+        return;
+      }
+      window.sessionStorage.setItem(brand.sessionKey, text(res.agent.pk));
       onIn(res.agent);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in.");
@@ -85,9 +98,9 @@ function SignIn({ onIn }: { onIn: (agent: Row) => void }) {
 
   return (
     <main className="px-4 py-8 md:px-8">
-      <p className="text-xs tracking-[0.18em] text-brass uppercase">Domestic POC · Premier Auto Plus</p>
+      <p className="text-xs tracking-[0.18em] text-brass uppercase">{brand.label} · {brand.company}</p>
       <h1 className="mt-2 font-display text-4xl md:text-5xl">Agents</h1>
-      <p className="mt-3 max-w-xl text-sm text-muted">This desk is for a human agent. It is separate from Admin. Sign in with the email and password stored on your agent row.</p>
+      <p className="mt-3 max-w-xl text-sm text-muted">This desk is for a {brand.company} human agent. It is separate from Admin. Sign in with the email and password stored on your agent row.</p>
       <form onSubmit={(event) => void submit(event)} className="mt-6 grid max-w-md gap-3">
         <label className="text-sm">Email
           <input value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" className="mt-1 w-full rounded-md border border-line bg-surface px-3 py-2" />
@@ -98,12 +111,13 @@ function SignIn({ onIn }: { onIn: (agent: Row) => void }) {
         {error ? <p className="text-sm text-red-700">{error}</p> : null}
         <button disabled={busy} className="w-fit rounded-full bg-ink px-4 py-2 text-sm text-paper">{busy ? "Checking…" : "Sign in"}</button>
       </form>
-      <Link to="/domestic" className="mt-6 inline-block text-sm text-brass">Back to Domestic POC</Link>
+      <Link to={brand.setup} className="mt-6 inline-block text-sm text-brass">Back to {brand.label}</Link>
     </main>
   );
 }
 
 function Desk({ agent, onOut, onAgent }: { agent: Row; onOut: () => void; onAgent: (agent: Row) => void }) {
+  const brand = usePoc();
   const [tab, setTab] = useState<"overview" | "leads" | "tasks" | "results" | "profile">("overview");
   const [leads, setLeads] = useState<Row[]>([]);
   const [updates, setUpdates] = useState<Row[]>([]);
@@ -123,7 +137,7 @@ function Desk({ agent, onOut, onAgent }: { agent: Row; onOut: () => void; onAgen
     void load().catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not read this desk."));
   }, []);
 
-  const rows = useMemo(() => mine(leads, agent), [leads, agent]);
+  const rows = useMemo(() => mine(leads, agent, brand.company), [leads, agent, brand.company]);
   const pending = rows.filter((row) => bucket(row) === "pending");
   const active = rows.filter((row) => bucket(row) === "active");
   const done = rows.filter((row) => bucket(row) === "done");
@@ -131,12 +145,12 @@ function Desk({ agent, onOut, onAgent }: { agent: Row; onOut: () => void; onAgen
 
   return (
     <main className="px-4 py-8 md:px-8">
-      <p className="text-xs tracking-[0.18em] text-brass uppercase">Domestic POC · agent desk</p>
+      <p className="text-xs tracking-[0.18em] text-brass uppercase">{brand.label} · agent desk</p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-display text-4xl md:text-5xl">{text(agent.name)}</h1>
         <button type="button" onClick={onOut} className="text-sm text-brass">Sign out</button>
       </div>
-      <p className="mt-2 text-sm text-muted">{text(agent.location)} · {text(agent.responsibility) || "Premier Auto Plus"}</p>
+      <p className="mt-2 text-sm text-muted">{text(agent.location)} · {text(agent.responsibility) || brand.company}</p>
       <div className="mt-5 flex flex-wrap gap-2">
         {([
           ["overview", "Overview"],
@@ -148,7 +162,7 @@ function Desk({ agent, onOut, onAgent }: { agent: Row; onOut: () => void; onAgen
           <button key={id} type="button" onClick={() => { setTab(id); setOpen(null); }} className={cn("rounded-full px-3 py-1 text-sm", tab === id ? "bg-ink text-paper" : "border border-line")}>{label}</button>
         ))}
       </div>
-      <Link to="/domestic" className="mt-4 inline-block text-sm text-brass">Back to Domestic POC</Link>
+      <Link to={brand.setup} className="mt-4 inline-block text-sm text-brass">Back to {brand.label}</Link>
       {error ? <p className="mt-4 text-sm text-red-700">{error}</p> : null}
 
       {tab === "overview" ? (
@@ -222,6 +236,7 @@ function LeadDetail({ lead, agent, onClose, onSaved }: { lead: Row; agent: Row; 
         note: note.trim(),
         agent_status: status,
         stage: mapped.stage,
+        previous_stage: text(lead.stage),
         task_status: mapped.task_status,
         status: "applied",
         created_at: now,
@@ -244,13 +259,21 @@ function LeadDetail({ lead, agent, onClose, onSaved }: { lead: Row; agent: Row; 
           },
         },
       });
+      const spoken = stageNotice({
+        agent_name: text(agent.name),
+        lead_name: text(lead.name),
+        lead_id: text(lead.lead_id),
+        agent_status: status,
+        previous_stage: text(lead.stage),
+        note: note.trim(),
+      }, agent);
       await writeItem("tbl_workflow_logs", {
         lead_id: text(lead.lead_id),
         timestamp: stamp(),
         workflowName: "domestic-agent-desk",
         action: "maya.agent_notice",
         status: "recorded",
-        message: `${text(agent.name)} set ${text(lead.name)} to ${status}. ${note.trim()}`,
+        message: spoken.body,
         details: pk,
         performed_by: "Maya",
       });
@@ -315,8 +338,9 @@ function Profile({ agent, updates, onAgent }: { agent: Row; updates: Row[]; onAg
     event.preventDefault();
     setError("");
     try {
-      await writeItem("tbl_agent_updates", {
-        pk: `req-${Date.now().toString(36)}`,
+      const pk = `req-${Date.now().toString(36)}`;
+      const row = {
+        pk,
         agent_id: text(agent.pk),
         agent_name: text(agent.name),
         kind: "profile_request",
@@ -325,8 +349,20 @@ function Profile({ agent, updates, onAgent }: { agent: Row; updates: Row[]; onAg
         proposed_json: JSON.stringify(form),
         created_at: new Date().toISOString(),
         processed_by: "Aether",
+      };
+      await writeItem("tbl_agent_updates", row);
+      const spoken = profileNotice(row, agent);
+      await writeItem("tbl_workflow_logs", {
+        lead_id: `agent:${text(agent.pk)}`,
+        timestamp: stamp(),
+        workflowName: "domestic-agent-desk",
+        action: "maya.profile_request",
+        status: "pending",
+        message: spoken.body,
+        details: pk,
+        performed_by: "Maya",
       });
-      setNotice("Requested. The profile stays as it is until an admin approves it.");
+      setNotice("Requested. The profile stays as it is until an admin approves it. It is waiting under Agent requests.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not file the request.");
     }

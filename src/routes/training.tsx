@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { MayaPlaybook } from "@/components/maya-playbook";
 import { TrainingPanel } from "@/components/training-panel";
 
 export const Route = createFileRoute("/training")({ component: TrainingPage });
@@ -21,7 +22,10 @@ function TrainingPage() {
         </div>
       </header>
       <div className="px-4 py-6 md:px-8">
-        <TrainingPanel defaultAgent="randolph" />
+        <MayaPlaybook />
+        <div className="mt-10">
+          <TrainingPanel defaultAgent="randolph" />
+        </div>
       </div>
     </main>
   );

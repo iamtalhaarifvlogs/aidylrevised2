@@ -1,11 +1,12 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { startAetherLink } from "@/lib/aether-link";
+import { startAgentNotices } from "@/lib/agent-notices";
 import { startIntelligence } from "@/lib/intelligence";
 import { startDeskSignals } from "@/lib/reminders";
 
 export function isPublicPath(path: string) {
-  return path === "/go" || path.startsWith("/go/") || path.startsWith("/offer/") || path.startsWith("/pap");
+  return path === "/go" || path.startsWith("/go/") || path === "/world" || path.startsWith("/world/") || path.startsWith("/offer/") || path.startsWith("/pap");
 }
 
 type Phase = "checking" | "in" | "out";
@@ -27,7 +28,6 @@ export function DeskGate({ children }: { children: ReactNode }) {
       return;
     }
     let cancel = false;
-    setPhase("checking");
     void (async () => {
       const data = await readSession();
       if (cancel) return;
@@ -51,6 +51,7 @@ export function DeskGate({ children }: { children: ReactNode }) {
     startDeskSignals();
     startIntelligence();
     startAetherLink();
+    startAgentNotices();
   }, [open, phase]);
 
   async function submit(event: FormEvent) {
@@ -82,6 +83,14 @@ export function DeskGate({ children }: { children: ReactNode }) {
 
   if (open || phase === "in") return <>{children}</>;
 
+  if (phase === "checking") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-bg px-6 text-ink">
+        <p className="text-sm text-muted">Checking the session.</p>
+      </main>
+    );
+  }
+
   return (
     <main className="grid min-h-screen bg-bg text-ink md:grid-cols-[minmax(0,1.1fr)_minmax(20rem,28rem)]">
       <section className="relative hidden overflow-hidden bg-ink text-paper md:block">
@@ -102,7 +111,6 @@ export function DeskGate({ children }: { children: ReactNode }) {
           <p className="text-xs tracking-[0.18em] text-brass uppercase">Desk sign-in</p>
           <h2 className="mt-2 font-display text-4xl md:hidden">The desk is locked.</h2>
           <p className="mt-2 text-sm text-muted md:hidden">A session lasts 60 minutes. The public pages stay outside this lock.</p>
-          {phase === "checking" ? <p className="mt-8 text-sm text-muted">Checking the session.</p> : null}
           <label className="mt-8 block text-sm">
             Username
             <input

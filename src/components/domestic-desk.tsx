@@ -1,11 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { DESIGNS, SCENES, SITE_PAGES, experienceReport, sceneFor, themeFor, type FocusId } from "@/lib/domestic";
+import { DOMESTIC_POC, type PocBrand } from "@/lib/poc-brand";
 import { useAidyl } from "@/lib/store";
 
-export function DomesticDesk() {
-  const book = useAidyl((s) => s.domestic);
-  const setDomestic = useAidyl((s) => s.setDomestic);
+export function DomesticDesk({ brand = DOMESTIC_POC }: { brand?: PocBrand }) {
+  const book = useAidyl((s) => (brand.id === "international" ? s.international : s.domestic));
+  const setBook = useAidyl((s) => (brand.id === "international" ? s.setInternational : s.setDomestic));
   const reports = useAidyl((s) => s.reports);
   const filed = reports.filter((report) => report.title === "Public site, visitor experience").slice(0, 3);
   const live = experienceReport(book);
@@ -29,24 +30,24 @@ export function DomesticDesk() {
 
   function save(event?: { preventDefault: () => void }) {
     event?.preventDefault();
-    setDomestic(draft());
+    setBook(draft());
     setSaved(true);
   }
 
   function openSite(page?: string) {
     if (opening) return;
-    setDomestic(draft());
+    setBook(draft());
     setOpening(page ?? "home");
     window.setTimeout(() => {
-      if (!page || page === "home") void navigate({ to: "/go" });
-      else void navigate({ to: "/go/$page", params: { page } });
+      if (!page || page === "home") void navigate({ to: brand.publicHome });
+      else void navigate({ to: brand.publicPage, params: { page } });
     }, 3000);
   }
 
   return (
     <main className="px-4 py-8 md:px-8">
-      <p className="text-xs tracking-[0.18em] text-brass uppercase">Carshipy · public site</p>
-      <h1 className="mt-2 font-display text-4xl md:text-5xl">Domestic POC</h1>
+      <p className="text-xs tracking-[0.18em] text-brass uppercase">{brand.company}</p>
+      <h1 className="mt-2 font-display text-4xl md:text-5xl">{brand.label}</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted">
         Choose the look, the photo, and the lines a visitor reads. Opening the site holds for three seconds on the version you picked, then takes you there.
       </p>
@@ -54,10 +55,10 @@ export function DomesticDesk() {
         <button type="button" onClick={() => openSite()} className="rounded-full bg-ink px-5 py-3 text-sm text-paper">
           Open {design?.name ?? "this"} version
         </button>
-        <Link to="/domestic/admin" className="rounded-full border border-line bg-surface px-5 py-3 text-sm">
+        <Link to={brand.admin} className="rounded-full border border-line bg-surface px-5 py-3 text-sm">
           Admin
         </Link>
-        <Link to="/domestic/agents" className="rounded-full border border-line bg-surface px-5 py-3 text-sm">
+        <Link to={brand.agents} className="rounded-full border border-line bg-surface px-5 py-3 text-sm">
           Agents
         </Link>
       </div>
@@ -71,7 +72,7 @@ export function DomesticDesk() {
             <li key={item.id}>
               <button
                 type="button"
-                onClick={() => setDomestic({ ...draft(), design: item.id })}
+                onClick={() => setBook({ ...draft(), design: item.id })}
                 className={`w-full rounded-xl border p-3 text-left ${on ? "border-brass bg-brass-soft" : "border-line bg-surface"}`}
               >
                 <span className="block overflow-hidden rounded-lg">

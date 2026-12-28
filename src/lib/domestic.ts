@@ -177,6 +177,21 @@ export function siteVoice(book: DomesticBook) {
   };
 }
 
+export function emptyInternational(): DomesticBook {
+  return {
+    design: "harbor",
+    phone: "+1 (713) 555-0148",
+    email: "export@carshipy.com",
+    cities: "Houston, TX · Savannah, GA · Newark, NJ",
+    headline: "The car, the port, and the buyer overseas.",
+    subhead: "Carshipy takes a vehicle from a U.S. seller to a buyer outside the country. Name the car and the destination. Nothing is booked from the form.",
+    offer: "Tell us the car and the country. A person calls before anything ships.",
+    cta: "Start an export",
+    focus: "export",
+    brand: "carshipy",
+    visits: [],
+  };
+}
 export function emptyDomestic(): DomesticBook {
   return {
     design: "harbor",
@@ -193,8 +208,13 @@ export function emptyDomestic(): DomesticBook {
   };
 }
 
-export function logVisit(path: string, event: Visit["event"], detail: string) {
+export function logVisit(path: string, event: Visit["event"], detail: string, bookKey: "domestic" | "international" = "domestic") {
   const visit: Visit = { id: uid("vis"), at: nowIso(), path, event, detail: detail.slice(0, 240) };
+  if (bookKey === "international") {
+    const book = useAidyl.getState().international;
+    useAidyl.getState().setInternational({ ...book, visits: [visit, ...book.visits].slice(0, 200) });
+    return;
+  }
   const book = useAidyl.getState().domestic;
   useAidyl.getState().setDomestic({ ...book, visits: [visit, ...book.visits].slice(0, 200) });
 }
@@ -293,6 +313,8 @@ export async function submitIntake(input: {
   budget: string;
   downPayment: string;
   note: string;
+  company?: string;
+  bookKey?: "domestic" | "international";
 }) {
   const spec = INTAKE[input.kind] ?? INTAKE.contact;
   const name = input.name.trim();
@@ -318,10 +340,11 @@ export async function submitIntake(input: {
       stage: spec.stage,
       statuses: "new lead, domestic poc",
       timeline: input.note.trim() ? `${input.kind} — ${input.note.trim()}` : input.kind,
+      ...(input.company ? { company: input.company } : {}),
     },
   });
   const leadId = String(item.lead_id ?? "");
-  logVisit(`/go/${input.kind === "home" ? "" : input.kind}`, "submit", `${name} · ${input.kind} · ${leadId}`);
+  logVisit(`/${input.bookKey === "international" ? "world" : "go"}/${input.kind === "home" ? "" : input.kind}`, "submit", `${name} · ${input.kind} · ${leadId}`, input.bookKey ?? "domestic");
   const title = input.kind === "sourcing" ? `${name} asked to find a better deal` : `${name} sent a ${input.kind} request`;
   useAidyl.getState().pushNotice({
     title,
@@ -347,7 +370,7 @@ export async function submitIntake(input: {
     analyst: "maya",
   };
   useAidyl.getState().addRecommendation(rec);
-  const report = experienceReport(useAidyl.getState().domestic);
+  const report = experienceReport(input.bookKey === "international" ? useAidyl.getState().international : useAidyl.getState().domestic);
   useAidyl.getState().archiveReport({
     module: "carshipy",
     title: report.title,
