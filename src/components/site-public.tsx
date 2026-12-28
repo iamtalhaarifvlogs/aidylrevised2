@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { logVisit, mayaSiteReply, sceneFor, siteVoice, submitIntake, themeFor, type SitePageId } from "@/lib/domestic";
+import { postMaya } from "@/lib/maya-callback";
 import { SITE_PAGES } from "@/lib/domestic";
 import { useAidyl } from "@/lib/store";
 import { uid } from "@/lib/utils";
@@ -387,19 +388,14 @@ function SiteMaya() {
   ]);
   const scroller = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
+  const sessionId = useRef("");
+  const callback = useRef(false);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [lines, typing, open]);
 
-  async function ask(value: string) {
-    const clean = value.trim();
-    if (!clean || busy.current) return;
-    busy.current = true;
-    const reply = mayaSiteReply(clean);
-    logVisit(window.location.pathname, "ask", clean);
-    setLines((curr) => [...curr, { id: uid("you"), who: "you", text: clean }]);
-    setText("");
+  async function reveal(reply: string) {
     setTyping(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     await wait(reduced ? 200 : 900 + Math.min(reply.length * 18, 700));
@@ -417,6 +413,58 @@ function SiteMaya() {
       setLines((curr) => curr.map((line) => (line.id === id ? { ...line, text: slice } : line)));
     }
     busy.current = false;
+  }
+
+  async function ask(value: string) {
+    const clean = value.trim();
+    if (!clean || busy.current) return;
+    busy.current = true;
+    logVisit(window.location.pathname, "ask", clean);
+    setLines((curr) => [...curr, { id: uid("you"), who: "you", text: clean }]);
+    setText("");
+    const person = /\btalk to (a )?(person|someone|an agent)|speak to (a )?(person|someone)|real person|human agent\b/i.test(clean);
+    let reply = mayaSiteReply(clean);
+    if (callback.current || person) {
+      try {
+        const turn = await postMaya({
+          action: "turn",
+          path: "callback",
+          site: "carshipy-public",
+          session_id: sessionId.current || undefined,
+          text: clean,
+          save: true,
+        });
+        if (turn.session_id) sessionId.current = turn.session_id;
+        if (turn.path === "callback") callback.current = true;
+        reply = turn.reading?.suggested_reply || reply;
+      } catch {
+        reply = "I couldn't reach the desk just then. Leave your name, email, and phone and I'll try the handoff again.";
+      }
+    }
+    await reveal(reply);
+  }
+
+  async function talkToPerson() {
+    if (busy.current) return;
+    busy.current = true;
+    logVisit(window.location.pathname, "ask", "Talk to a person");
+    setLines((curr) => [...curr, { id: uid("you"), who: "you", text: "Talk to a person" }]);
+    let reply = "I can have a person call you. What name should they ask for?";
+    try {
+      const turn = await postMaya({
+        action: "talk_to_person",
+        source: "button",
+        site: "carshipy-public",
+        session_id: sessionId.current || undefined,
+        save: true,
+      });
+      if (turn.session_id) sessionId.current = turn.session_id;
+      callback.current = true;
+      reply = turn.reading?.suggested_reply || reply;
+    } catch {
+      reply = "I couldn't reach the desk just then. Tell me your name, email, and phone here.";
+    }
+    await reveal(reply);
   }
 
   return (
@@ -445,7 +493,8 @@ function SiteMaya() {
               </p>
             ) : null}
           </div>
-          <div className="flex gap-2 overflow-x-auto px-4 pb-2">
+          <div className="flex gap-2 overflow-x-auto px-4 pt-3 pb-1">
+            <button type="button" onClick={() => void talkToPerson()} className={`shrink-0 rounded-full px-3 py-2 text-xs ${theme.accent}`}>Talk to a person</button>
             {["Find a car", "Move a car", "I have a store"].map((chip) => (
               <button key={chip} type="button" onClick={() => void ask(chip)} className="shrink-0 rounded-full border border-slate-200 px-3 py-2 text-xs text-slate-600">{chip}</button>
             ))}

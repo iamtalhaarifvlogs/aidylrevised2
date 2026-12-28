@@ -17,6 +17,7 @@ const MASTER = [
   { to: "/activity", label: "Activity", exact: false },
   { to: "/reports", label: "Reports", exact: false },
   { to: "/campaigns", label: "Campaigns", exact: false },
+  { to: "/newsletters", label: "Newsletters", exact: false },
   { to: "/finance", label: "Financing", exact: false },
   { to: "/domestic", label: "Domestic POC", exact: false },
   { to: "/premier", label: "Premier Auto Plus", exact: false },

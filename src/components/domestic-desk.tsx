@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { DESIGNS, SCENES, SITE_PAGES, experienceReport, sceneFor, themeFor, type FocusId } from "@/lib/domestic";
 import { useAidyl } from "@/lib/store";
@@ -50,9 +50,17 @@ export function DomesticDesk() {
       <p className="mt-3 max-w-2xl text-sm text-muted">
         Choose the look, the photo, and the lines a visitor reads. Opening the site holds for three seconds on the version you picked, then takes you there.
       </p>
-      <button type="button" onClick={() => openSite()} className="mt-5 rounded-full bg-ink px-5 py-3 text-sm text-paper">
-        Open {design?.name ?? "this"} version
-      </button>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button type="button" onClick={() => openSite()} className="rounded-full bg-ink px-5 py-3 text-sm text-paper">
+          Open {design?.name ?? "this"} version
+        </button>
+        <Link to="/domestic/admin" className="rounded-full border border-line bg-surface px-5 py-3 text-sm">
+          Admin
+        </Link>
+        <Link to="/domestic/agents" className="rounded-full border border-line bg-surface px-5 py-3 text-sm">
+          Agents
+        </Link>
+      </div>
 
       <h2 className="mt-10 font-display text-3xl">Design</h2>
       <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">

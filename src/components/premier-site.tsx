@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { filePapRequest, type PapKind } from "@/lib/pap";
 import { papMayaReply, papTheme } from "@/lib/pap-theme";
+import { postMaya } from "@/lib/maya-callback";
 import { useAidyl } from "@/lib/store";
 import { uid } from "@/lib/utils";
 
@@ -788,37 +789,84 @@ function PapMaya() {
   const scroller = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const topic = useRef("");
+  const sessionId = useRef("");
+  const callback = useRef(false);
   const book = useAidyl((s) => s.pap);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [lines, typing, open]);
 
-  async function ask(value: string) {
-    const clean = value.trim();
-    if (!clean || busy.current) return;
-    busy.current = true;
-    const reply = papMayaReply(clean, book, topic.current);
-    topic.current = reply.topic;
-    setLines((curr) => [...curr, { id: uid("you"), who: "you", text: clean }]);
-    setText("");
+  async function reveal(reply: string) {
     setTyping(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    await wait(reduced ? 280 : 1800 + Math.min(reply.text.length * 12, 1400));
+    await wait(reduced ? 280 : 1800 + Math.min(reply.length * 12, 1400));
     setTyping(false);
     const id = uid("maya");
     if (reduced) {
-      setLines((curr) => [...curr, { id, who: "maya", text: reply.text }]);
+      setLines((curr) => [...curr, { id, who: "maya", text: reply }]);
       busy.current = false;
       return;
     }
     setLines((curr) => [...curr, { id, who: "maya", text: "" }]);
-    for (let i = 1; i <= reply.text.length; i += 1) {
+    for (let i = 1; i <= reply.length; i += 1) {
       await wait(32);
-      const slice = reply.text.slice(0, i);
+      const slice = reply.slice(0, i);
       setLines((curr) => curr.map((line) => (line.id === id ? { ...line, text: slice } : line)));
     }
     busy.current = false;
+  }
+
+  async function ask(value: string) {
+    const clean = value.trim();
+    if (!clean || busy.current) return;
+    busy.current = true;
+    setLines((curr) => [...curr, { id: uid("you"), who: "you", text: clean }]);
+    setText("");
+    const person = /\btalk to (a )?(person|someone|an agent)|speak to (a )?(person|someone)|real person|human agent\b/i.test(clean);
+    let reply = papMayaReply(clean, book, topic.current);
+    topic.current = reply.topic;
+    let spoken = reply.text;
+    if (callback.current || person) {
+      try {
+        const turn = await postMaya({
+          action: "turn",
+          path: "callback",
+          site: "premier-auto-plus",
+          session_id: sessionId.current || undefined,
+          text: clean,
+          save: true,
+        });
+        if (turn.session_id) sessionId.current = turn.session_id;
+        if (turn.path === "callback") callback.current = true;
+        spoken = turn.reading?.suggested_reply || spoken;
+      } catch {
+        spoken = "I couldn't reach the desk just then. Leave your name, email, and phone and I'll try the handoff again.";
+      }
+    }
+    await reveal(spoken);
+  }
+
+  async function talkToPerson() {
+    if (busy.current) return;
+    busy.current = true;
+    setLines((curr) => [...curr, { id: uid("you"), who: "you", text: "Talk to a person" }]);
+    let spoken = "I can have a person call you. What name should they ask for?";
+    try {
+      const turn = await postMaya({
+        action: "talk_to_person",
+        source: "button",
+        site: "premier-auto-plus",
+        session_id: sessionId.current || undefined,
+        save: true,
+      });
+      if (turn.session_id) sessionId.current = turn.session_id;
+      callback.current = true;
+      spoken = turn.reading?.suggested_reply || spoken;
+    } catch {
+      spoken = "I couldn't reach the desk just then. Tell me your name, email, and phone here.";
+    }
+    await reveal(spoken);
   }
 
   return (
@@ -847,7 +895,8 @@ function PapMaya() {
               </p>
             ) : null}
           </div>
-          <div className="flex gap-2 overflow-x-auto px-4 pb-2">
+          <div className="flex gap-2 overflow-x-auto px-4 pt-3 pb-1">
+            <button type="button" onClick={() => void talkToPerson()} className="shrink-0 rounded-full bg-[var(--pap-ink)] px-3 py-1.5 text-xs font-bold text-white">Talk to a person</button>
             {["I need a car", "Shipping to Nigeria", "I have a trade"].map((chip) => (
               <button key={chip} type="button" onClick={() => void ask(chip)} className="shrink-0 rounded-full border border-slate-200 px-3 py-1.5 text-xs">{chip}</button>
             ))}

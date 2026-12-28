@@ -16,6 +16,7 @@ import { Route as DomesticRouteImport } from './routes/domestic'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as GoRouteImport } from './routes/go'
 import { Route as LabRouteImport } from './routes/lab'
+import { Route as NewslettersRouteImport } from './routes/newsletters'
 import { Route as PapRouteImport } from './routes/pap'
 import { Route as PremierRouteImport } from './routes/premier'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -27,9 +28,13 @@ import { Route as ApiIgImgRouteImport } from './routes/api/ig-img'
 import { Route as ApiInstagramRouteImport } from './routes/api/instagram'
 import { Route as ApiSocialRouteImport } from './routes/api/social'
 import { Route as CrmSlugRouteImport } from './routes/crm.$slug'
+import { Route as DomesticAdminRouteImport } from './routes/domestic.admin'
+import { Route as DomesticAgentsRouteImport } from './routes/domestic.agents'
 import { Route as GoIndexRouteImport } from './routes/go.index'
 import { Route as GoPageRouteImport } from './routes/go.$page'
 import { Route as OfferCodeRouteImport } from './routes/offer.$code'
+import { Route as ApiV1IndexRouteImport } from './routes/api/v1/index'
+import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as CrmSlugIndexRouteImport } from './routes/crm.$slug.index'
 import { Route as CrmSlugSectionRouteImport } from './routes/crm.$slug.$section'
 
@@ -66,6 +71,11 @@ const GoRoute = GoRouteImport.update({
 const LabRoute = LabRouteImport.update({
   id: '/lab',
   path: '/lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewslettersRoute = NewslettersRouteImport.update({
+  id: '/newsletters',
+  path: '/newsletters',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PapRoute = PapRouteImport.update({
@@ -123,6 +133,16 @@ const CrmSlugRoute = CrmSlugRouteImport.update({
   path: '/crm/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DomesticAdminRoute = DomesticAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => DomesticRoute,
+} as any)
+const DomesticAgentsRoute = DomesticAgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => DomesticRoute,
+} as any)
 const GoIndexRoute = GoIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -136,6 +156,16 @@ const GoPageRoute = GoPageRouteImport.update({
 const OfferCodeRoute = OfferCodeRouteImport.update({
   id: '/offer/$code',
   path: '/offer/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1IndexRoute = ApiV1IndexRouteImport.update({
+  id: '/api/v1/',
+  path: '/api/v1/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
+  id: '/api/v1/$',
+  path: '/api/v1/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CrmSlugIndexRoute = CrmSlugIndexRouteImport.update({
@@ -153,10 +183,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/campaigns': typeof CampaignsRoute
-  '/domestic': typeof DomesticRoute
+  '/domestic': typeof DomesticRouteWithChildren
   '/finance': typeof FinanceRoute
   '/go': typeof GoRouteWithChildren
   '/lab': typeof LabRoute
+  '/newsletters': typeof NewslettersRoute
   '/pap': typeof PapRoute
   '/premier': typeof PremierRoute
   '/reports': typeof ReportsRoute
@@ -168,19 +199,24 @@ export interface FileRoutesByFullPath {
   '/api/instagram': typeof ApiInstagramRoute
   '/api/social': typeof ApiSocialRoute
   '/crm/$slug': typeof CrmSlugRouteWithChildren
+  '/domestic/admin': typeof DomesticAdminRoute
+  '/domestic/agents': typeof DomesticAgentsRoute
   '/go/$page': typeof GoPageRoute
   '/offer/$code': typeof OfferCodeRoute
   '/go/': typeof GoIndexRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/crm/$slug/$section': typeof CrmSlugSectionRoute
+  '/api/v1/': typeof ApiV1IndexRoute
   '/crm/$slug/': typeof CrmSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/campaigns': typeof CampaignsRoute
-  '/domestic': typeof DomesticRoute
+  '/domestic': typeof DomesticRouteWithChildren
   '/finance': typeof FinanceRoute
   '/lab': typeof LabRoute
+  '/newsletters': typeof NewslettersRoute
   '/pap': typeof PapRoute
   '/premier': typeof PremierRoute
   '/reports': typeof ReportsRoute
@@ -191,10 +227,14 @@ export interface FileRoutesByTo {
   '/api/ig-img': typeof ApiIgImgRoute
   '/api/instagram': typeof ApiInstagramRoute
   '/api/social': typeof ApiSocialRoute
+  '/domestic/admin': typeof DomesticAdminRoute
+  '/domestic/agents': typeof DomesticAgentsRoute
   '/go/$page': typeof GoPageRoute
   '/offer/$code': typeof OfferCodeRoute
   '/go': typeof GoIndexRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/crm/$slug/$section': typeof CrmSlugSectionRoute
+  '/api/v1': typeof ApiV1IndexRoute
   '/crm/$slug': typeof CrmSlugIndexRoute
 }
 export interface FileRoutesById {
@@ -202,10 +242,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/activity': typeof ActivityRoute
   '/campaigns': typeof CampaignsRoute
-  '/domestic': typeof DomesticRoute
+  '/domestic': typeof DomesticRouteWithChildren
   '/finance': typeof FinanceRoute
   '/go': typeof GoRouteWithChildren
   '/lab': typeof LabRoute
+  '/newsletters': typeof NewslettersRoute
   '/pap': typeof PapRoute
   '/premier': typeof PremierRoute
   '/reports': typeof ReportsRoute
@@ -217,10 +258,14 @@ export interface FileRoutesById {
   '/api/instagram': typeof ApiInstagramRoute
   '/api/social': typeof ApiSocialRoute
   '/crm/$slug': typeof CrmSlugRouteWithChildren
+  '/domestic/admin': typeof DomesticAdminRoute
+  '/domestic/agents': typeof DomesticAgentsRoute
   '/go/$page': typeof GoPageRoute
   '/offer/$code': typeof OfferCodeRoute
   '/go/': typeof GoIndexRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/crm/$slug/$section': typeof CrmSlugSectionRoute
+  '/api/v1/': typeof ApiV1IndexRoute
   '/crm/$slug/': typeof CrmSlugIndexRoute
 }
 export interface FileRouteTypes {
@@ -233,6 +278,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/go'
     | '/lab'
+    | '/newsletters'
     | '/pap'
     | '/premier'
     | '/reports'
@@ -244,10 +290,14 @@ export interface FileRouteTypes {
     | '/api/instagram'
     | '/api/social'
     | '/crm/$slug'
+    | '/domestic/admin'
+    | '/domestic/agents'
     | '/go/$page'
     | '/offer/$code'
     | '/go/'
+    | '/api/v1/$'
     | '/crm/$slug/$section'
+    | '/api/v1/'
     | '/crm/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -257,6 +307,7 @@ export interface FileRouteTypes {
     | '/domestic'
     | '/finance'
     | '/lab'
+    | '/newsletters'
     | '/pap'
     | '/premier'
     | '/reports'
@@ -267,10 +318,14 @@ export interface FileRouteTypes {
     | '/api/ig-img'
     | '/api/instagram'
     | '/api/social'
+    | '/domestic/admin'
+    | '/domestic/agents'
     | '/go/$page'
     | '/offer/$code'
     | '/go'
+    | '/api/v1/$'
     | '/crm/$slug/$section'
+    | '/api/v1'
     | '/crm/$slug'
   id:
     | '__root__'
@@ -281,6 +336,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/go'
     | '/lab'
+    | '/newsletters'
     | '/pap'
     | '/premier'
     | '/reports'
@@ -292,10 +348,14 @@ export interface FileRouteTypes {
     | '/api/instagram'
     | '/api/social'
     | '/crm/$slug'
+    | '/domestic/admin'
+    | '/domestic/agents'
     | '/go/$page'
     | '/offer/$code'
     | '/go/'
+    | '/api/v1/$'
     | '/crm/$slug/$section'
+    | '/api/v1/'
     | '/crm/$slug/'
   fileRoutesById: FileRoutesById
 }
@@ -303,10 +363,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ActivityRoute: typeof ActivityRoute
   CampaignsRoute: typeof CampaignsRoute
-  DomesticRoute: typeof DomesticRoute
+  DomesticRoute: typeof DomesticRouteWithChildren
   FinanceRoute: typeof FinanceRoute
   GoRoute: typeof GoRouteWithChildren
   LabRoute: typeof LabRoute
+  NewslettersRoute: typeof NewslettersRoute
   PapRoute: typeof PapRoute
   PremierRoute: typeof PremierRoute
   ReportsRoute: typeof ReportsRoute
@@ -319,6 +380,8 @@ export interface RootRouteChildren {
   ApiSocialRoute: typeof ApiSocialRoute
   CrmSlugRoute: typeof CrmSlugRouteWithChildren
   OfferCodeRoute: typeof OfferCodeRoute
+  ApiV1SplatRoute: typeof ApiV1SplatRoute
+  ApiV1IndexRoute: typeof ApiV1IndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -370,6 +433,13 @@ declare module '@tanstack/react-router' {
       path: '/lab'
       fullPath: '/lab'
       preLoaderRoute: typeof LabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/newsletters': {
+      id: '/newsletters'
+      path: '/newsletters'
+      fullPath: '/newsletters'
+      preLoaderRoute: typeof NewslettersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pap': {
@@ -449,6 +519,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CrmSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/domestic/admin': {
+      id: '/domestic/admin'
+      path: '/admin'
+      fullPath: '/domestic/admin'
+      preLoaderRoute: typeof DomesticAdminRouteImport
+      parentRoute: typeof DomesticRoute
+    }
+    '/domestic/agents': {
+      id: '/domestic/agents'
+      path: '/agents'
+      fullPath: '/domestic/agents'
+      preLoaderRoute: typeof DomesticAgentsRouteImport
+      parentRoute: typeof DomesticRoute
+    }
     '/go/': {
       id: '/go/'
       path: '/'
@@ -470,6 +554,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OfferCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/': {
+      id: '/api/v1/'
+      path: '/api/v1'
+      fullPath: '/api/v1/'
+      preLoaderRoute: typeof ApiV1IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/$': {
+      id: '/api/v1/$'
+      path: '/api/v1/$'
+      fullPath: '/api/v1/$'
+      preLoaderRoute: typeof ApiV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/crm/$slug/': {
       id: '/crm/$slug/'
       path: '/'
@@ -486,6 +584,20 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface DomesticRouteChildren {
+  DomesticAdminRoute: typeof DomesticAdminRoute
+  DomesticAgentsRoute: typeof DomesticAgentsRoute
+}
+
+const DomesticRouteChildren: DomesticRouteChildren = {
+  DomesticAdminRoute: DomesticAdminRoute,
+  DomesticAgentsRoute: DomesticAgentsRoute,
+}
+
+const DomesticRouteWithChildren = DomesticRoute._addFileChildren(
+  DomesticRouteChildren,
+)
 
 interface GoRouteChildren {
   GoPageRoute: typeof GoPageRoute
@@ -516,10 +628,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ActivityRoute: ActivityRoute,
   CampaignsRoute: CampaignsRoute,
-  DomesticRoute: DomesticRoute,
+  DomesticRoute: DomesticRouteWithChildren,
   FinanceRoute: FinanceRoute,
   GoRoute: GoRouteWithChildren,
   LabRoute: LabRoute,
+  NewslettersRoute: NewslettersRoute,
   PapRoute: PapRoute,
   PremierRoute: PremierRoute,
   ReportsRoute: ReportsRoute,
@@ -532,6 +645,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSocialRoute: ApiSocialRoute,
   CrmSlugRoute: CrmSlugRouteWithChildren,
   OfferCodeRoute: OfferCodeRoute,
+  ApiV1SplatRoute: ApiV1SplatRoute,
+  ApiV1IndexRoute: ApiV1IndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

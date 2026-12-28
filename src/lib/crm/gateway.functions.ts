@@ -13,6 +13,10 @@ const ALLOWED = new Set([
   "tbl_calls",
   "tbl_maya",
   "tbl_campaigns",
+  "tbl_newsletter",
+  "tbl_agents",
+  "tbl_maya_sessions",
+  "tbl_agent_updates",
 ]);
 
 function assertTable(table: string) {
