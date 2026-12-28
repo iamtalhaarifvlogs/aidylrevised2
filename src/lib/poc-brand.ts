@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, createElement, useContext, type ReactNode } from "react";
 
 export type PocBrand = {
   id: "domestic" | "international";
@@ -51,7 +51,7 @@ export const INTERNATIONAL_POC: PocBrand = {
 const PocContext = createContext<PocBrand | null>(null);
 
 export function PocProvider({ brand, children }: { brand: PocBrand; children: ReactNode }) {
-  return <PocContext.Provider value={brand}>{children}</PocContext.Provider>;
+  return createElement(PocContext.Provider, { value: brand }, children);
 }
 
 export function usePoc() {
